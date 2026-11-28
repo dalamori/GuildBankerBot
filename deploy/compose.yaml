@@ -1,0 +1,40 @@
+services:
+  bot:
+    build:
+      context: ".."
+      dockerfile: "deploy/Dockerfile"
+    environment:
+      - "DISCORD_TOKEN=ChangeMe_ValueSetViaDockerComposeEnv"
+      - "SPRING_FLYWAY_ENABLED=true"
+      - "SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/guildbanker"
+      - "SPRING_DATASOURCE_USERNAME=guildbanker"
+      - "SPRING_DATASOURCE_PASSWORD=ChangeMe_DBPassword"
+      - "GUILDBANKER_DISABLEAUTHPROTECTION=true"
+    networks:
+      - guildbank
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: 'mysql:8'
+    environment:
+      - 'MYSQL_DATABASE=guildbanker'
+      - 'MYSQL_PASSWORD=ChangeMe_DBPassword'
+      - 'MYSQL_ROOT_PASSWORD=PleaseChangeMe'
+      - 'MYSQL_USER=guildbanker'
+    networks:
+      - guildbank
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 5
+
+volumes:
+  db_data:
+
+networks:
+  guildbank:
+    driver: bridge

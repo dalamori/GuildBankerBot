@@ -795,7 +795,8 @@ public class DiscordBotService extends ListenerAdapter {
     public void report_command(SlashCommandInteractionEvent event) {
         List<Loot> results = lootDao.findByQuantityGreaterThan(0f);
         if (results.isEmpty()) {
-            event.getHook().sendMessage(config.getHelperMessage() + "\nNobody has anything.");
+            event.getHook().sendMessage(config.getHelperMessage() + "\nNobody has anything.")
+                    .setEphemeral(true).queue();
         } else if (results.size() >= 5) {
             FileUpload fileUpload = FileUpload.fromData(getRecordsAsCSVBytes(results), "request_results.csv");
             event.getHook().sendMessage("Here's your report:")

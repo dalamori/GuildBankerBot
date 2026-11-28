@@ -4,7 +4,7 @@ services:
     environment:
       - 'MYSQL_DATABASE=guildbanker'
       - 'MYSQL_PASSWORD=ChangeMe'
-      - 'MYSQL_ROOT_PASSWORD=false'
+      - 'MYSQL_ROOT_PASSWORD=ChangeMeRootPW'
       - 'MYSQL_USER=guildbanker'
     ports:
       - '3306:3306'
