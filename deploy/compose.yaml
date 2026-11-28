@@ -9,7 +9,7 @@ services:
       - "SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/guildbanker"
       - "SPRING_DATASOURCE_USERNAME=guildbanker"
       - "SPRING_DATASOURCE_PASSWORD=ChangeMe_DBPassword"
-      - "GUILDBANKER_DISABLEAUTHPROTECTION=true"
+      - "GUILDBANKER_DISABLEAUTHPROTECTION=false"
     networks:
       - guildbank
     depends_on:
