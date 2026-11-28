@@ -1,7 +1,7 @@
 (() => {
   /* Paste this block of code into your console on
   ** https://starcitizen.tools/Ore_quality
-  ** To generate a JSON data block of autocomplete values
+  ** To generate an insert query of autocomplete values
   */
 
   const results = [];

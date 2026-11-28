@@ -36,7 +36,7 @@ Instructions tested with bash on Ubuntu 24.04 LTS
 4. **Configure Intents (If Needed)**
    - On the same **Bot** page, scroll down to **Privileged Gateway Intents** and enable any intents your bot requires (e.g., *Message Content Intent* or *Server Members Intent*), then click **Save Changes**.
 
-> **Security Warning:** Treat your bot token like a password. Never share it publicly or commit it to version control (such as GitHub). Store it in an environment variable or `.env` file instead.
+> **Security Warning:** Treat your bot token like a password. Never share it publicly or commit it to version control (such as GitHub). 
 
 #### Official Documentation
 - [Discord Developer Documentation — Building Your First Bot](https://docs.discord.com/developers/quick-start/getting-started)
