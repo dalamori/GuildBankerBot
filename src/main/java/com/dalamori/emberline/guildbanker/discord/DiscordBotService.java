@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.exceptions.DetachedEntityException;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
@@ -164,89 +165,100 @@ public class DiscordBotService extends ListenerAdapter {
 
     @Override
     public void onSlashCommandInteraction(SlashCommandInteractionEvent event) {
-        if (event.getUser().isBot()) {
-            event.reply("Sorry, no bots... :(").setEphemeral(true).queue();
-            return;
-        }
+        try {
+            if (event.getUser().isBot()) {
+                event.reply("Sorry, no bots... :(").setEphemeral(true).queue();
+                return;
+            }
 
-        // strip prefix if exists
-        String cmd = (config.getDiscordSlashCommandPrefix().isEmpty()
-                ? event.getName()
-                : event.getName().replace(config.getDiscordSlashCommandPrefix(), ""));
+            // strip prefix if exists
+            String cmd = (config.getDiscordSlashCommandPrefix().isEmpty()
+                    ? event.getName()
+                    : event.getName().replace(config.getDiscordSlashCommandPrefix(), ""));
 
-        event.deferReply().queue();
+            event.deferReply().queue();
 
-        switch (cmd) {
-            case "got":
-                got_command(event);
-                break;
+            switch (cmd) {
+                case "got":
+                    got_command(event);
+                    break;
 
-            case "used":
-                used_command(event);
-                break;
+                case "used":
+                    used_command(event);
+                    break;
 
-            case "used_all":
-                usedAll_command(event);
-                break;
+                case "used_all":
+                    usedAll_command(event);
+                    break;
 
-            case "request":
-                request_command(event);
-                break;
+                case "request":
+                    request_command(event);
+                    break;
 
-            case "took":
-                took_command(event);
-                break;
+                case "took":
+                    took_command(event);
+                    break;
 
-            case "took_all":
-                tookAll_command(event);
-                break;
+                case "took_all":
+                    tookAll_command(event);
+                    break;
 
-            case "gave":
-                gave_command(event);
-                break;
+                case "gave":
+                    gave_command(event);
+                    break;
 
-            case "gave_all":
-                gaveAll_command(event);
-                break;
+                case "gave_all":
+                    gaveAll_command(event);
+                    break;
 
-            case "have":
-                have_command(event);
-                break;
+                case "have":
+                    have_command(event);
+                    break;
 
-            case "want":
-                want_command(event);
-                break;
+                case "want":
+                    want_command(event);
+                    break;
 
-            case "can_help":
-                canHelp_command(event);
-                break;
+                case "can_help":
+                    canHelp_command(event);
+                    break;
 
-            case "report":
-                report_command(event);
-                break;
+                case "report":
+                    report_command(event);
+                    break;
 
-            case "admin_dropuserloot":
-                admin_dropUserLoot_command(event);
-                break;
+                case "admin_dropuserloot":
+                    admin_dropUserLoot_command(event);
+                    break;
 
-            case "admin_setuserloot":
-                admin_setUserLoot_command(event);
-                break;
+                case "admin_setuserloot":
+                    admin_setUserLoot_command(event);
+                    break;
 
-            case "admin_sethelpermsg":
-                admin_setHelperMessage_command(event);
-                break;
+                case "admin_sethelpermsg":
+                    admin_setHelperMessage_command(event);
+                    break;
 
-            case "owner_dropall":
-                event.getHook().sendMessage("Not yet implemented; just drop the Database.").setEphemeral(true).queue();
-                break;
+                case "owner_dropall":
+                    event.getHook().sendMessage("Not yet implemented; just drop the Database.").setEphemeral(true).queue();
+                    break;
 
-            case "owner_setuserauthlevel":
-                owner_setUserAuthLevel_command(event);
-                break;
+                case "owner_setuserauthlevel":
+                    owner_setUserAuthLevel_command(event);
+                    break;
 
-            default:
-                event.getHook().sendMessage("guildbanker bot is leaking logic!  Tell an officer.").queue();
+                default:
+                    event.getHook().sendMessage("guildbanker bot is leaking logic!  Tell an officer.").queue();
+            }
+
+        // Catchall's job is to make bad things happen gracefully and capture logging of the damage.
+        } catch (RuntimeException e) {
+            try {
+                event.getHook().sendMessage("This command died horribly.   Tell an officer to check the logs.").queue();
+            } catch (RuntimeException ex) {
+                log.error("Catchall trigger-ception", ex);
+            }
+            log.error("Catchall Triggered", e);
         }
     }
 
@@ -795,7 +807,7 @@ public class DiscordBotService extends ListenerAdapter {
     public void report_command(SlashCommandInteractionEvent event) {
         List<Loot> results = lootDao.findByQuantityGreaterThan(0f);
         if (results.isEmpty()) {
-            event.getHook().sendMessage(config.getHelperMessage() + "\nNobody has anything.")
+            event.getHook().sendMessage("Nobody has anything.")
                     .setEphemeral(true).queue();
         } else if (results.size() >= 5) {
             FileUpload fileUpload = FileUpload.fromData(getRecordsAsCSVBytes(results), "request_results.csv");
@@ -983,12 +995,17 @@ public class DiscordBotService extends ListenerAdapter {
     private BotUser findOrCreateUserFromDiscord(User discordUser, Guild guildContext) {
         String lastNickname = discordUser.getEffectiveName();
 
-        // Try to find the guild-specific nick
-        if (Objects.nonNull(guildContext)) {
-            Member guildMember = guildContext.getMemberById(discordUser.getIdLong());
-            if (Objects.nonNull(guildMember)) {
-                lastNickname = guildMember.getEffectiveName();
+        try {
+            // Try to find the guild-specific nick
+            if (Objects.nonNull(guildContext)) {
+                Member guildMember = guildContext.getMemberById(discordUser.getIdLong());
+                if (Objects.nonNull(guildMember)) {
+                    lastNickname = guildMember.getEffectiveName();
+                }
             }
+        } catch (DetachedEntityException e) {
+            log.trace("DetachedEntityException in Guild Member lookup." , e);
+            // basically ... ignore it.  This happens when we don't have full permissions
         }
 
         Optional<BotUser> dbUserObj = buDao.findBySnowflake(discordUser.getIdLong());
